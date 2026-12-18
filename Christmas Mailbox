@@ -81,7 +81,7 @@
     }
 
     .input-bar select {
-      max-width: 150px;
+      max-width: 165px;
     }
 
     .input-bar input:focus,
@@ -147,6 +147,11 @@
       word-break: break-word;
     }
 
+    .hidden-msg {
+      color: #a3b8ae;
+      font-style: italic;
+    }
+
     .message-footer {
       display: flex;
       justify-content: space-between;
@@ -190,6 +195,7 @@
         <input type="text" id="nameInput" placeholder="Your name..." />
         <select id="visibilityInput" aria-label="Message visibility">
           <option value="Public">Public</option>
+          <option value="From Only">From Only</option>
           <option value="Private">Private</option>
         </select>
       </div>
@@ -204,6 +210,13 @@
 
   <script>
     const STORAGE_KEY = "christmas_mailbox_messages";
+
+    function renderBody(msg) {
+      if (msg.visibility === "From Only" || msg.visibility === "Private") {
+        return `<div class="message-text hidden-msg">Message kept private.</div>`;
+      }
+      return `<div class="message-text">${escapeHtml(msg.text)}</div>`;
+    }
 
     function loadMessages() {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -225,7 +238,7 @@
               <div class="message-sender">From: ${escapeHtml(msg.sender || "Anonymous")}</div>
               <span class="visibility-tag">${escapeHtml(msg.visibility || "Public")}</span>
             </div>
-            <div class="message-text">${escapeHtml(msg.text)}</div>
+            ${renderBody(msg)}
             <div class="message-footer">
               <span>${msg.date}</span>
               <button class="delete-btn" onclick="deleteMessage(${msg.id})">Delete</button>
@@ -241,7 +254,10 @@
       const visibilityInput = document.getElementById("visibilityInput");
       const msgInput = document.getElementById("msgInput");
       const sender = nameInput.value.trim() || "Anonymous";
-      const visibility = visibilityInput.value === "Private" ? "Private" : "Public";
+      const allowedModes = ["Public", "From Only", "Private"];
+      const visibility = allowedModes.includes(visibilityInput.value)
+        ? visibilityInput.value
+        : "Public";
       const text = msgInput.value.trim();
       if (!text) return;
 
