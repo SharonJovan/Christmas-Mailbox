@@ -118,6 +118,17 @@
       background: #991b1b;
     }
 
+    .post-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-msg {
+      font-size: 0.85rem;
+      color: #f5d08a;
+      min-height: 1.2em;
+    }
+
     .messages-list {
       display: flex;
       flex-direction: column;
@@ -162,14 +173,17 @@
       word-break: break-word;
     }
 
-    .hidden-note {
-      color: #a3b8ae;
-      font-style: italic;
-    }
-
     .message-date {
       font-size: 0.78rem;
       color: #a3b8ae;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: #a3b8ae;
+      padding: 28px 16px;
+      border: 1px dashed #2d4a3e;
+      border-radius: 12px;
     }
   </style>
 </head>
@@ -177,7 +191,7 @@
   <div class="container">
     <header>
       <h1>🎄 Christmas Mailbox</h1>
-      <span class="count-badge" id="noteCount">0 notes</span>
+      <span class="count-badge" id="noteCount">0 public notes</span>
     </header>
 
     <p class="subtitle">Leave a holiday note for the board ✨</p>
@@ -185,22 +199,23 @@
     <form class="composer" id="noteForm">
       <input type="text" id="nameInput" maxlength="50" placeholder="Your name ..." />
       <select id="visibilityInput" aria-label="Note visibility">
-        <option value="Public">Public — show name and note</option>
-        <option value="From Only">From Only — show name, hide note</option>
-        <option value="Private">Private — hide note text</option>
+        <option value="Public">Public — show on board for everyone</option>
+        <option value="From Only">From Only — private note for the creator</option>
+        <option value="Private">Private — only the creator can read</option>
       </select>
       <textarea id="msgInput" maxlength="500" placeholder="Write a warm Christmas wish or note ..."></textarea>
       <div class="form-footer">
         <span class="helper-text">Skip personal details like phone numbers, addresses, or passwords.</span>
-        <button type="submit" class="post-btn">Post Note</button>
+        <button type="submit" class="post-btn" id="postBtn">Post Note</button>
       </div>
+      <div class="status-msg" id="statusMsg"></div>
     </form>
 
     <div class="messages-list" id="messagesList"></div>
   </div>
 
   <script>
-    const STORAGE_KEY = "christmas_mailbox_board_notes";
+    const DB_URL = "https://christmas-mailbox-d2c6d-default-rtdb.firebaseio.com";
 
     function escapeHtml(str) {
       const div = document.createElement("div");
@@ -208,67 +223,98 @@
       return div.innerHTML;
     }
 
-    function formatBody(note) {
-      if (note.visibility === "From Only" || note.visibility === "Private") {
-        return `<div class="message-text hidden-note">Message text kept private.</div>`;
-      }
-      return `<div class="message-text">${escapeHtml(note.message)}</div>`;
-    }
-
-    function renderNotes() {
-      const notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    async function loadPublicNotes() {
       const list = document.getElementById("messagesList");
       const count = document.getElementById("noteCount");
 
-      count.textContent = `${notes.length} ${notes.length === 1 ? "note" : "notes"}`;
+      try {
+        const res = await fetch(`${DB_URL}/public_messages.json`);
+        if (!res.ok) throw new Error("Failed to read public notes");
+        const data = await res.json();
 
-      if (notes.length === 0) {
-        list.innerHTML = "";
-        return;
-      }
+        const notes = data
+          ? Object.values(data).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0))
+          : [];
 
-      list.innerHTML = notes
-        .map(
-          (note) => `
-          <div class="message-card">
-            <div class="message-top">
-              <div class="message-sender">From: ${escapeHtml(note.name || "Anonymous")}</div>
-              <span class="visibility-pill">${escapeHtml(note.visibility || "Public")}</span>
+        count.textContent = `${notes.length} ${notes.length === 1 ? "public note" : "public notes"}`;
+
+        if (notes.length === 0) {
+          list.innerHTML = `<div class="empty-state">No public notes yet. Be the first to post!</div>`;
+          return;
+        }
+
+        list.innerHTML = notes
+          .map(
+            (note) => `
+            <div class="message-card">
+              <div class="message-top">
+                <div class="message-sender">From: ${escapeHtml(note.name || "Anonymous")}</div>
+                <span class="visibility-pill">Public</span>
+              </div>
+              <div class="message-text">${escapeHtml(note.message)}</div>
+              <div class="message-date">${new Date(note.createdAt).toLocaleString()}</div>
             </div>
-            ${formatBody(note)}
-            <div class="message-date">${escapeHtml(note.date)}</div>
-          </div>
-        `
-        )
-        .join("");
+          `
+          )
+          .join("");
+      } catch (err) {
+        list.innerHTML = `<div class="empty-state">Could not load public notes. Check your Firebase rules.</div>`;
+      }
     }
 
-    document.getElementById("noteForm").addEventListener("submit", (event) => {
+    document.getElementById("noteForm").addEventListener("submit", async (event) => {
       event.preventDefault();
       const nameInput = document.getElementById("nameInput");
       const visibilityInput = document.getElementById("visibilityInput");
       const msgInput = document.getElementById("msgInput");
+      const postBtn = document.getElementById("postBtn");
+      const statusMsg = document.getElementById("statusMsg");
 
       const name = nameInput.value.trim() || "Anonymous";
-      const allowed = ["Public", "From Only", "Private"];
-      const visibility = allowed.includes(visibilityInput.value) ? visibilityInput.value : "Public";
+      const visibility = visibilityInput.value;
       const message = msgInput.value.trim();
-      if (!message) return;
 
-      const notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      notes.unshift({
-        name,
-        visibility,
-        message,
-        date: new Date().toLocaleString()
-      });
+      if (!message) {
+        statusMsg.textContent = "Please write a message first.";
+        return;
+      }
 
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
-      msgInput.value = "";
-      renderNotes();
+      const path = visibility === "Public" ? "public_messages" : "private_messages";
+      postBtn.disabled = true;
+      statusMsg.textContent = "Sending...";
+
+      try {
+        const res = await fetch(`${DB_URL}/${path}.json`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            name,
+            message,
+            visibility,
+            createdAt: Date.now()
+          })
+        });
+
+        if (!res.ok) throw new Error("Write rejected by Firebase rules");
+
+        nameInput.value = "";
+        msgInput.value = "";
+        statusMsg.textContent =
+          visibility === "Public"
+            ? "Posted to the public board! 🎄"
+            : "Sent privately to the mailbox creator! 🎁";
+
+        if (visibility === "Public") {
+          loadPublicNotes();
+        }
+      } catch (err) {
+        statusMsg.textContent = "Could not send note. Check your Firebase rules.";
+      } finally {
+        postBtn.disabled = false;
+      }
     });
 
-    renderNotes();
+    loadPublicNotes();
   </script>
 </body>
 </html>
