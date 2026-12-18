@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🎄 Christmas Mailbox</title>
+  <title>Christmas Mailbox</title>
   <style>
     * {
       box-sizing: border-box;
@@ -13,355 +13,194 @@
     }
 
     body {
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #1f4e3d 0%, #0f2920 45%, #07130f 100%);
+      background: #0f1f1a;
       color: #f8fafc;
-      padding: 44px 16px 60px;
-      overflow-x: hidden;
-      position: relative;
-    }
-
-    .lights {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
+      min-height: 100vh;
       display: flex;
-      justify-content: space-around;
-      padding: 0 8px;
-      pointer-events: none;
-      z-index: 20;
+      justify-content: center;
+      padding: 32px 16px;
     }
 
-    .bulb {
-      width: 12px;
-      height: 16px;
-      border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
-      position: relative;
-      margin-top: 6px;
-      animation: twinkle 1.8s infinite alternate ease-in-out;
-    }
-
-    .bulb::before {
-      content: "";
-      position: absolute;
-      top: -6px;
-      left: 3px;
-      width: 6px;
-      height: 6px;
-      background: #1f2937;
-      border-radius: 2px;
-    }
-
-    .bulb.red { background: #ef4444; box-shadow: 0 0 12px #ef4444; }
-    .bulb.gold { background: #fbbf24; box-shadow: 0 0 12px #fbbf24; animation-delay: 0.4s; }
-    .bulb.green { background: #22c55e; box-shadow: 0 0 12px #22c55e; animation-delay: 0.8s; }
-    .bulb.blue { background: #38bdf8; box-shadow: 0 0 12px #38bdf8; animation-delay: 1.2s; }
-
-    @keyframes twinkle {
-      from { opacity: 0.55; transform: scale(0.95); }
-      to { opacity: 1; transform: scale(1.08); }
-    }
-
-    .snow {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 1;
-      overflow: hidden;
-    }
-
-    .flake {
-      position: absolute;
-      top: -20px;
-      color: rgba(255, 255, 255, 0.8);
-      user-select: none;
-      animation: fall linear infinite;
-    }
-
-    @keyframes fall {
-      to {
-        transform: translateY(108vh) rotate(360deg);
-      }
-    }
-
-    .wrapper {
-      max-width: 1020px;
-      margin: 0 auto;
-      position: relative;
-      z-index: 10;
+    .container {
+      width: 100%;
+      max-width: 600px;
     }
 
     header {
-      text-align: center;
-      margin-bottom: 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #2d4a3e;
     }
 
     header h1 {
-      font-size: 2.2rem;
-      color: #f8d57e;
-      text-shadow: 0 0 20px rgba(248, 213, 126, 0.35);
-      margin-bottom: 6px;
-    }
-
-    .subtitle {
-      font-size: 0.95rem;
-      color: #cbd5e1;
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: #f5d08a;
     }
 
     .count-badge {
-      background: #b91c1c;
-      color: #fff;
-      font-size: 0.8rem;
-      padding: 3px 10px;
+      background: #172e26;
+      border: 1px solid #2d4a3e;
+      color: #e2e8f0;
+      font-size: 0.85rem;
+      padding: 4px 12px;
       border-radius: 999px;
-      font-weight: 700;
-      box-shadow: 0 0 10px rgba(185, 28, 28, 0.5);
+    }
+
+    .subtitle {
+      font-size: 0.92rem;
+      color: #cbd5e1;
+      margin-bottom: 18px;
     }
 
     .composer {
-      background: rgba(20, 46, 36, 0.72);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(248, 213, 126, 0.35);
-      border-radius: 18px;
-      padding: 18px;
-      margin-bottom: 34px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      background: #172e26;
+      border: 1px solid #2d4a3e;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .composer input,
+    .composer textarea,
+    .composer select {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid #2d4a3e;
+      background: #0f1f1a;
+      color: #f8fafc;
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .composer textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .composer input:focus,
+    .composer textarea:focus,
+    .composer select:focus {
+      border-color: #f5d08a;
+    }
+
+    .form-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .helper-text {
+      font-size: 0.8rem;
+      color: #a3b8ae;
+    }
+
+    .post-btn {
+      padding: 10px 18px;
+      border: none;
+      border-radius: 10px;
+      background: #b91c1c;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .post-btn:hover {
+      background: #991b1b;
+    }
+
+    .messages-list {
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .composer input,
-    .composer textarea {
-      width: 100%;
-      padding: 12px 14px;
+    .message-card {
+      background: #172e26;
+      border: 1px solid #2d4a3e;
       border-radius: 12px;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      background: rgba(7, 19, 15, 0.7);
-      color: #f8fafc;
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
-    .composer textarea {
-      resize: vertical;
-      min-height: 80px;
-    }
-
-    .composer input:focus,
-    .composer textarea:focus {
-      border-color: #f8d57e;
-      box-shadow: 0 0 0 3px rgba(248, 213, 126, 0.18);
-    }
-
-    .composer-footer {
+    .message-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .status {
-      font-size: 0.84rem;
+    .message-sender {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #f5d08a;
+    }
+
+    .visibility-pill {
+      font-size: 0.75rem;
+      padding: 2px 9px;
+      border-radius: 999px;
+      border: 1px solid #2d4a3e;
       color: #cbd5e1;
+      background: #0f1f1a;
     }
 
-    button.post-btn {
-      padding: 11px 24px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #dc2626, #991b1b);
-      color: #fff;
-      font-weight: 700;
-      font-size: 0.95rem;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(185, 28, 28, 0.4);
-      transition: transform 0.15s, box-shadow 0.15s;
-    }
-
-    button.post-btn:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(220, 38, 38, 0.55);
-    }
-
-    .board {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 20px;
-    }
-
-    .note-card {
-      background: #fef9c3;
-      color: #1f2937;
-      border-radius: 14px;
-      padding: 22px 18px 16px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 14px;
-      word-break: break-word;
-      position: relative;
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .note-card::before {
-      content: "";
-      position: absolute;
-      top: 8px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 12px;
-      height: 12px;
-      background: #dc2626;
-      border-radius: 50%;
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35);
-    }
-
-    .note-card:nth-child(odd) { transform: rotate(-1.2deg); }
-    .note-card:nth-child(even) { transform: rotate(1.2deg); }
-
-    .note-card:hover {
-      transform: rotate(0deg) translateY(-4px) scale(1.02);
-      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
-      z-index: 5;
-    }
-
-    .note-card.alt-1 { background: #fee2e2; }
-    .note-card.alt-2 { background: #dcfce7; }
-    .note-card.alt-3 { background: #fef3c7; }
-    .note-card.alt-4 { background: #e0f2fe; }
-
-    .note-sender {
-      font-size: 0.9rem;
-      font-weight: 700;
-      color: #991b1b;
-      margin-bottom: 4px;
-    }
-
-    .note-text {
-      font-size: 0.98rem;
+    .message-text {
+      font-size: 1rem;
       line-height: 1.5;
-      white-space: pre-wrap;
+      word-break: break-word;
     }
 
-    .note-date {
-      font-size: 0.74rem;
-      color: #6b7280;
-      text-align: right;
+    .hidden-note {
+      color: #a3b8ae;
+      font-style: italic;
     }
 
-    .empty-state {
-      grid-column: 1 / -1;
-      text-align: center;
-      color: #e2e8f0;
-      padding: 44px 20px;
-      background: rgba(20, 46, 36, 0.55);
-      border: 1px dashed rgba(248, 213, 126, 0.4);
-      border-radius: 16px;
+    .message-date {
+      font-size: 0.78rem;
+      color: #a3b8ae;
     }
   </style>
 </head>
 <body>
-  <div class="lights" id="lights"></div>
-  <div class="snow" id="snow"></div>
-
-  <div class="wrapper">
+  <div class="container">
     <header>
-      <h1>🎄 Christmas Mailbox ✨</h1>
-      <div class="subtitle">
-        <span>Leave a holiday note for the board</span>
-        <span class="count-badge" id="msgCount">0 notes</span>
-      </div>
+      <h1>🎄 Christmas Mailbox</h1>
+      <span class="count-badge" id="noteCount">0 notes</span>
     </header>
 
-    <div class="composer">
-      <input type="text" id="nameInput" placeholder="Your name..." maxlength="40" />
-      <textarea id="msgInput" placeholder="Write a warm Christmas wish or note..." maxlength="400"></textarea>
-      <div class="composer-footer">
-        <span class="status" id="statusText">Notes appear live for everyone with the link.</span>
-        <button class="post-btn" onclick="postMessage()">🎁 Post Note</button>
-      </div>
-    </div>
+    <p class="subtitle">Leave a holiday note for the board ✨</p>
 
-    <div class="board" id="board">
-      <div class="empty-state">Loading Christmas notes... ❄️</div>
-    </div>
+    <form class="composer" id="noteForm">
+      <input type="text" id="nameInput" maxlength="50" placeholder="Your name ..." />
+      <select id="visibilityInput" aria-label="Note visibility">
+        <option value="Public">Public — show name and note</option>
+        <option value="From Only">From Only — show name, hide note</option>
+        <option value="Private">Private — hide note text</option>
+      </select>
+      <textarea id="msgInput" maxlength="500" placeholder="Write a warm Christmas wish or note ..."></textarea>
+      <div class="form-footer">
+        <span class="helper-text">Skip personal details like phone numbers, addresses, or passwords.</span>
+        <button type="submit" class="post-btn">Post Note</button>
+      </div>
+    </form>
+
+    <div class="messages-list" id="messagesList"></div>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, push, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    const DATABASE_URL = "https://christmas-mailbox-d2c6d-default-rtdb.firebaseio.com";
-
-    const app = initializeApp({ databaseURL: DATABASE_URL });
-    const db = getDatabase(app);
-    const messagesRef = ref(db, "christmas_messages");
-
-    const board = document.getElementById("board");
-    const countBadge = document.getElementById("msgCount");
-    const statusText = document.getElementById("statusText");
-    const colors = ["", "alt-1", "alt-2", "alt-3", "alt-4"];
-
-    onValue(messagesRef, (snapshot) => {
-      const data = snapshot.val();
-      if (!data) {
-        countBadge.textContent = "0 notes";
-        board.innerHTML = `<div class="empty-state">No notes yet. Be the first to pin a Christmas wish! 🎄</div>`;
-        return;
-      }
-
-      const items = Object.values(data).reverse();
-      countBadge.textContent = `${items.length} ${items.length === 1 ? "note" : "notes"}`;
-
-      board.innerHTML = items
-        .map((msg, i) => {
-          const cardColor = colors[i % colors.length];
-          return `
-            <div class="note-card ${cardColor}">
-              <div>
-                <div class="note-sender">From: ${escapeHtml(msg.sender || "Anonymous")}</div>
-                <div class="note-text">${escapeHtml(msg.text)}</div>
-              </div>
-              <div class="note-date">${escapeHtml(msg.date || "")}</div>
-            </div>
-          `;
-        })
-        .join("");
-    }, () => {
-      board.innerHTML = `<div class="empty-state">Could not load notes. Check your Firebase rules or URL.</div>`;
-    });
-
-    window.postMessage = async function () {
-      const nameInput = document.getElementById("nameInput");
-      const msgInput = document.getElementById("msgInput");
-      const sender = nameInput.value.trim() || "Anonymous";
-      const text = msgInput.value.trim();
-
-      if (!text) return;
-
-      statusText.textContent = "Sending note...";
-      try {
-        await push(messagesRef, {
-          sender,
-          text,
-          date: new Date().toLocaleString()
-        });
-        nameInput.value = "";
-        msgInput.value = "";
-        statusText.textContent = "Pinned to the Christmas Mailbox! 🎉";
-      } catch (err) {
-        statusText.textContent = "Could not post. Please try again.";
-      }
-    };
+  <script>
+    const STORAGE_KEY = "christmas_mailbox_board_notes";
 
     function escapeHtml(str) {
       const div = document.createElement("div");
@@ -369,26 +208,67 @@
       return div.innerHTML;
     }
 
-    const lightsEl = document.getElementById("lights");
-    const bulbColors = ["red", "gold", "green", "blue"];
-    for (let i = 0; i < 18; i++) {
-      const b = document.createElement("div");
-      b.className = `bulb ${bulbColors[i % bulbColors.length]}`;
-      lightsEl.appendChild(b);
+    function formatBody(note) {
+      if (note.visibility === "From Only" || note.visibility === "Private") {
+        return `<div class="message-text hidden-note">Message text kept private.</div>`;
+      }
+      return `<div class="message-text">${escapeHtml(note.message)}</div>`;
     }
 
-    const snowEl = document.getElementById("snow");
-    const flakes = ["❄", "❅", "❆", "•"];
-    for (let i = 0; i < 28; i++) {
-      const f = document.createElement("div");
-      f.className = "flake";
-      f.textContent = flakes[Math.floor(Math.random() * flakes.length)];
-      f.style.left = Math.random() * 100 + "vw";
-      f.style.fontSize = (Math.random() * 12 + 8) + "px";
-      f.style.animationDuration = (Math.random() * 8 + 7) + "s";
-      f.style.animationDelay = (Math.random() * 10) + "s";
-      snowEl.appendChild(f);
+    function renderNotes() {
+      const notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      const list = document.getElementById("messagesList");
+      const count = document.getElementById("noteCount");
+
+      count.textContent = `${notes.length} ${notes.length === 1 ? "note" : "notes"}`;
+
+      if (notes.length === 0) {
+        list.innerHTML = "";
+        return;
+      }
+
+      list.innerHTML = notes
+        .map(
+          (note) => `
+          <div class="message-card">
+            <div class="message-top">
+              <div class="message-sender">From: ${escapeHtml(note.name || "Anonymous")}</div>
+              <span class="visibility-pill">${escapeHtml(note.visibility || "Public")}</span>
+            </div>
+            ${formatBody(note)}
+            <div class="message-date">${escapeHtml(note.date)}</div>
+          </div>
+        `
+        )
+        .join("");
     }
+
+    document.getElementById("noteForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const nameInput = document.getElementById("nameInput");
+      const visibilityInput = document.getElementById("visibilityInput");
+      const msgInput = document.getElementById("msgInput");
+
+      const name = nameInput.value.trim() || "Anonymous";
+      const allowed = ["Public", "From Only", "Private"];
+      const visibility = allowed.includes(visibilityInput.value) ? visibilityInput.value : "Public";
+      const message = msgInput.value.trim();
+      if (!message) return;
+
+      const notes = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      notes.unshift({
+        name,
+        visibility,
+        message,
+        date: new Date().toLocaleString()
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      msgInput.value = "";
+      renderNotes();
+    });
+
+    renderNotes();
   </script>
 </body>
 </html>
