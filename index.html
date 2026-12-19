@@ -251,7 +251,7 @@ return div.innerHTML;
             const visibility = note.visibility || "Public";
             const sender = note.name || "Anonymous";
             const canSeeText = IS_CREATOR || visibility === "Public";
-            const displayText = canSeeText ? note.message : "THIS NOTE IS PRIVATE";
+            const displayText = canSeeText ? note.message : "🔒 THIS NOTE IS PRIVATE";
 
             return `
             <div class="message-card">
