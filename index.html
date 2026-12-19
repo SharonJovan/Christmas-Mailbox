@@ -221,7 +221,10 @@
       const div = document.createElement("div");
       div.textContent = str;
       return div.innerHTML;
+return div.innerHTML;
     }
+
+    const IS_CREATOR = false;
 
     async function loadPublicNotes() {
       const list = document.getElementById("messagesList");
@@ -244,18 +247,23 @@
         }
 
         list.innerHTML = notes
-          .map(
-            (note) => `
+          .map((note) => {
+            const visibility = note.visibility || "Public";
+            const sender = note.name || "Anonymous";
+            const canSeeText = IS_CREATOR || visibility === "Public";
+            const displayText = canSeeText ? note.message : "Private note";
+
+            return `
             <div class="message-card">
               <div class="message-top">
-                <div class="message-sender">From: ${escapeHtml(note.name || "Anonymous")}</div>
-                <span class="visibility-pill">Public</span>
+                <div class="message-sender">From: ${escapeHtml(sender)}</div>
+                <span class="visibility-pill">${escapeHtml(visibility)}</span>
               </div>
-              <div class="message-text">${escapeHtml(note.message)}</div>
+              <div class="message-text">${escapeHtml(displayText)}</div>
               <div class="message-date">${new Date(note.createdAt).toLocaleString()}</div>
             </div>
-          `
-          )
+          `;
+          })
           .join("");
       } catch (err) {
         list.innerHTML = `<div class="empty-state">Could not load public notes. Check your Firebase rules.</div>`;
@@ -279,7 +287,7 @@
         return;
       }
 
-      const path = visibility === "Public" ? "public_messages" : "private_messages";
+      const path = visibility === "Private" ? "private_messages" : "public_messages";
       postBtn.disabled = true;
       statusMsg.textContent = "Sending...";
 
@@ -302,9 +310,11 @@
         statusMsg.textContent =
           visibility === "Public"
             ? "Posted to the public board! 🎄"
+            : visibility === "From Only"
+            ? "Posted with your name visible and note hidden! ✉️"
             : "Sent privately to the mailbox creator! 🎁";
 
-        if (visibility === "Public") {
+        if (visibility === "Public" || visibility === "From Only") {
           loadPublicNotes();
         }
       } catch (err) {
